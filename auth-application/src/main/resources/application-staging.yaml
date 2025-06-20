@@ -1,0 +1,98 @@
+server:
+  port: 9001
+  servlet:
+    context-path: /api/auth
+  error:
+    include-message: always
+    include-binding-errors: always
+    include-stacktrace: always
+    include-exception: true
+    include-client-error-message: true
+    include-server-error-message: true
+    send-client-error-email: false
+    send-server-error-email: false
+  forward-headers-strategy: framework
+
+spring:
+  application:
+    name: AuthService
+  servlet:
+    multipart:
+      enabled: true
+      file-size-threshold: 2KB
+      max-file-size: 200MB
+      max-request-size: 200MB
+
+springdoc:
+  show-actuator: true
+  swagger-ui:
+    filter: true
+
+keycloak:
+  host: https://staging-comparator.appliedtech.ai/auth
+  public-host: https://staging-comparator.appliedtech.ai/auth
+  admin:
+    url: ${keycloak.host}
+    realm: master
+    client-id: ${KEYCLOAK_ADMIN_CLIENT_ID}
+    client-secret: ${KEYCLOAK_ADMIN_CLIENT_SECRET}
+  swagger:
+    url: ${keycloak.public-host}
+    realm: comparator
+    client-id: ${KEYCLOAK_SWAGGER_AUTH_CLIENT_ID}
+
+com.c4-soft.springaddons.oidc:
+  ops:
+    - iss: ${keycloak.host}
+      jwkSetUri: ${keycloak.host}
+      username-claim: preferred_username
+      authorities:
+        - path: $.realm_access.roles
+        - path: $.resource_access.*.roles
+    - iss: ${keycloak.public-host}
+      jwk-set-uri: ${keycloak.host}
+      username-claim: preferred_username
+      authorities:
+        - path: $.realm_access.roles
+        - path: $.resource_access.*.roles
+  resource-server:
+    permit-all:
+      - "/"
+      - "/v3/api-docs/**"
+      - "/swagger-ui/**"
+      - "/swagger-ui.html"
+      - "/public/**"
+      - "/actuator/**"
+    cors:
+      - path: /**
+        allowed-origin-patterns:
+          - https://staging-comparator.appliedtech.ai
+          - http://localhost:3000
+          - https://localhost:3000
+
+multi-tenancy:
+  enabled: true
+  async:
+    enabled: true
+  caching:
+    enabled: true
+  keycloak:
+    enabled: true
+    active-tenant:
+      realm: comparator
+      client-to-clone: backend
+  management:
+    enabled: true
+  database:
+    enabled: false
+  rabbitmq:
+    enabled: true
+    host: "rabbitmq.s-and-f.svc.cluster.local"
+    port: 5672
+
+logging:
+  pattern:
+    level: "%5p [tenantId=%X{tenantId:-}], [%X{traceId:-},%X{spanId:-}] [user=%X{userEmail:-}]"
+  level:
+    org.springframework.web: "info"
+    com.scube: "debug"
