@@ -23,7 +23,7 @@
 
     <properties>
         <java.version>21</java.version>
-        <jib.version>3.4.2</jib.version>
+        <jib.version>3.4.5</jib.version>
         <liquibase.version>4.22.0</liquibase.version>
 
         <keycloak.version>22.0.1</keycloak.version>
